@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  dfoserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dfo-server
+    ports:
+      - "7001:7001"   # Channel server
+      - "10011:10011" # Game server
+    environment:
+      - SERVER_IP=${SERVER_IP:-127.0.0.1}
+      - PVF_ARCHIVE_PATH=/app/Data/Pvf/Script.pvf
+      - INVENTORY_DATABASE_PATH=/app/Data/inventory.db
+    volumes:
+      # Mount PVF file from host (required)
+      - ./Data/Pvf/Script.pvf:/app/Data/Pvf/Script.pvf:ro
+      # Persist database
+      - dfo-data:/app/Data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "echo", "healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  dfo-data:
